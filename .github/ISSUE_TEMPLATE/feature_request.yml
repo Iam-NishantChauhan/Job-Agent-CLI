@@ -1,0 +1,24 @@
+name: Feature request
+description: Suggest a job source or an improvement to JobAgent.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the task and what makes it difficult today. Keep personal details out of this public issue.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How would your suggestion help?
+      description: For a new job source, share a public careers page or API documentation and a sample posting if available.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: What would a good result look like?
+      description: A short example with fictional data helps contributors test the change.

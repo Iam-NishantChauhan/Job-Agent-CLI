@@ -1,20 +1,34 @@
 # JobAgent
 
-Find fully remote jobs you can do from India. JobAgent checks public job boards, ranks openings by your skills and keeps a record of the ones you've reviewed. It runs on your computer and opens in your browser. You submit applications on the employer's site.
+[![Tests](https://github.com/Iam-NishantChauhan/Job-Agent-CLI/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Iam-NishantChauhan/Job-Agent-CLI/actions/workflows/tests.yml)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](#install-and-run)
+[![MIT license](https://img.shields.io/badge/license-MIT-247460)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/Iam-NishantChauhan/Job-Agent-CLI?label=release)](https://github.com/Iam-NishantChauhan/Job-Agent-CLI/releases/latest)
 
-[Download ZIP](https://github.com/Iam-NishantChauhan/Job-Agent-CLI/archive/refs/heads/main.zip) · [Fork on GitHub](https://github.com/Iam-NishantChauhan/Job-Agent-CLI/fork) · [Install and run](#install-and-run) · [Troubleshooting](#troubleshooting)
+**Find fully remote jobs you can do from India.** JobAgent checks public job boards, ranks openings by your skills and tracks the jobs you've reviewed. It runs on your computer and opens in your browser. You submit applications on the employer's site.
 
-![JobAgent dashboard with example roles and a fictional profile](docs/dashboard.png)
+[Download ZIP](https://github.com/Iam-NishantChauhan/Job-Agent-CLI/archive/refs/heads/main.zip) · [Install and run](#install-and-run) · [Fork on GitHub](https://github.com/Iam-NishantChauhan/Job-Agent-CLI/fork) · [Troubleshooting](#troubleshooting) · [Contribute](CONTRIBUTING.md)
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/dashboard.png">
+  <img src="docs/jobagent.gif" alt="A job seeker skips a sample listing, finds it in Skipped and restores it to Matches.">
+</picture>
+
+*Demo with fictional jobs and skills. [View a still screenshot](docs/dashboard.png).*
+
+- Enter your skills or import a resume. Set your experience and how far back to search.
+- Check new matches on demand or once a day. Telegram notifications are optional.
+- Review each source's results and see why listings were excluded.
 
 ## Get a copy
 
-Choose **one** of the following paths. Both give you the same dashboard. You only need a recent [Python 3](https://www.python.org/downloads/), a browser and internet access to install packages and fetch jobs. Telegram and AI features are optional.
+Choose **one** of the following paths. Both give you the same dashboard. We recommend [Python 3.12 or newer](https://www.python.org/downloads/). You also need a browser and internet access to install packages and fetch jobs. Telegram and AI features are optional.
 
 ### Option 1 · Download and extract the ZIP
 
 Use this path to run JobAgent without installing Git.
 
-1. [Download the latest ZIP](https://github.com/Iam-NishantChauhan/Job-Agent-CLI/archive/refs/heads/main.zip) or open the [repository](https://github.com/Iam-NishantChauhan/Job-Agent-CLI) and choose **Code → Download ZIP**. [GitHub's archive guide](https://docs.github.com/en/repositories/working-with-files/using-files/downloading-source-code-archives) explains how to download other versions.
+1. [Download the main branch](https://github.com/Iam-NishantChauhan/Job-Agent-CLI/archive/refs/heads/main.zip) or open the [repository](https://github.com/Iam-NishantChauhan/Job-Agent-CLI) and choose **Code → Download ZIP**. For a specific version, choose **Source code (zip)** under [Releases](https://github.com/Iam-NishantChauhan/Job-Agent-CLI/releases).
 2. On **Windows**, right-click the ZIP and select **Extract All**. On **macOS**, double-click the ZIP. On **Linux**, open it in your archive manager and select **Extract**.
 3. Open the extracted folder. GitHub usually calls it `Job-Agent-CLI-main`. If someone sent you `JobAgent.zip`, look for the `JobAgent` folder. Go inside until you see `app.py` and `requirements.txt` together.
 4. Open a terminal in that folder. On Windows you can type `powershell` in the File Explorer address bar and press Enter. On macOS or Linux, open Terminal, type `cd ` with a space, drag the folder into the terminal and press Enter.
@@ -149,8 +163,21 @@ git push origin main
 | The old dashboard still appears | Restart the server from the updated folder, then hard-refresh with **Cmd+Shift+R** on macOS or **Ctrl+Shift+R** on Windows and Linux. |
 | No jobs appear | Save at least one skill, give the fetch time to finish and open **Sources** for errors. Check your experience and posting window. |
 
+## Roadmap
+
+These are ideas for future releases. [Suggest a feature](https://github.com/Iam-NishantChauhan/Job-Agent-CLI/issues/new?template=feature_request.yml) or share a public example to help prioritize them.
+
+- Group duplicate openings from different boards while keeping every source link.
+- Show which phrase in the listing supports remote eligibility from India.
+- Expand coverage with additional public startup career boards.
+- Let users export their application history as a CSV file.
+
 ## Development
 
 The Flask routes are in `app.py`, the dashboard in `templates/` and `static/`, the matching rules in `matching.py` and `eligibility.py`, and the job sources in `boards.py` and `sources.py`. Background runs live in `sync_jobs.py` and database operations in `storage.py`.
 
-Run the offline tests with `.venv/bin/python -m unittest discover -s tests -v` on macOS or Linux, or `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` on Windows. They use temporary databases and mocked job data. See [Contributing](CONTRIBUTING.md) for guidance on adding sources.
+[Report a bug](https://github.com/Iam-NishantChauhan/Job-Agent-CLI/issues/new?template=bug_report.yml) or read [Contributing](CONTRIBUTING.md) to run the offline tests and add a source. Use fictional examples in public reports and follow the [code of conduct](CODE_OF_CONDUCT.md).
+
+## License
+
+JobAgent is available under the [MIT License](LICENSE). Copyright © 2026 Nishant Chauhan.

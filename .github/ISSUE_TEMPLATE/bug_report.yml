@@ -1,0 +1,46 @@
+name: Bug report
+description: Report a problem with fetching, matching, setup or the dashboard.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report is public.** Use made-up profile details. Remove resumes, personal contact information, chat IDs, tokens, API keys and private links from screenshots and logs.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did the problem occur?
+      options:
+        - Installation or startup
+        - Fetching jobs or company boards
+        - Skills or remote eligibility
+        - Dashboard or application tracking
+        - Resume import or tailoring
+        - Telegram or scheduled fetches
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: For a matching issue, include the source, public posting, example skills, years of experience and posting window.
+      placeholder: |
+        1. Add Node.js and SQL to a fresh profile.
+        2. Set experience to 3 years and the window to 7 days.
+        3. Fetch jobs and open Matches.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+      description: Include a short, redacted error message if one appeared.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: JobAgent version, operating system, Python version and browser
+      placeholder: v1.0.0, Windows 11, Python 3.14, Firefox
