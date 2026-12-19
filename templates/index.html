@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JobAgent · My jobs</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+{% include 'icons.html' %}
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/" aria-label="JobAgent home"><span><svg><use href="#case"/></svg></span>JobAgent</a>
+    <nav aria-label="Dashboard">
+      <button data-open="sources"><svg><use href="#layers"/></svg>Sources</button>
+      <button data-open="settings"><svg><use href="#user"/></svg>Profile</button>
+      <span class="divider"></span>
+      <button class="icon" data-open="alerts" title="Alerts and daily fetch" aria-label="Alerts and daily fetch"><svg><use href="#bell"/></svg></button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="heading">
+    {% include 'landscape.html' %}
+    <div>
+      <h1>Remote jobs</h1>
+      <p class="last"><span id="pulse"></span><span id="activity">{% if last == 'No fetch yet' %}Ready to fetch{% else %}Updated {{last}}{% endif %}</span></p>
+    </div>
+    <button class="primary" id="fetch"><svg><use href="#refresh"/></svg><span>Fetch jobs</span></button>
+    <button type="button" id="motion" aria-label="Pause landscape" title="Pause landscape" hidden>
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path class="pause" d="M5.5 3v10m5-10v10"/>
+        <path class="play" d="M4 3l9 5-9 5Z" fill="currentColor" stroke="none"/>
+      </svg>
+    </button>
+  </div>
+  <div class="notice" role="status" id="notice" hidden></div>
+  <div class="progress" id="progress" hidden><b></b></div>
+  <div class="layout">
+    <section class="feed" aria-label="Jobs">
+      <div class="tabs">
+        <div id="tabs">
+          {% for status,name in [('new','Matches'),('applied','Applied'),('skip','Skipped')] %}
+          <button data-status="{{status}}" aria-pressed="{{'true' if status == 'new' else 'false'}}">{{name}} <span>0</span></button>
+          {% endfor %}
+        </div>
+        <label class="sort">
+          <svg><use href="#sort"/></svg>
+          <select id="order" aria-label="Sort jobs">
+            <option value="best">Best match</option>
+            <option value="recent">Newest first</option>
+          </select>
+          <svg><use href="#down"/></svg>
+        </label>
+      </div>
+      <div id="results" aria-live="polite"><div class="empty">Loading your jobs…</div></div>
+    </section>
+    <aside>
+      <label class="search"><svg><use href="#search"/></svg><input type="search" id="search" placeholder="Search your jobs" aria-label="Search your jobs"></label>
+      <section class="panel">
+        <div class="row"><h2>Match preferences</h2><button class="text" data-open="settings"><svg><use href="#edit"/></svg>Edit</button></div>
+        <dl>
+          <div><dt><svg><use href="#globe"/></svg>Work location</dt><dd>Remote · India</dd></div>
+          <div><dt><svg><use href="#case"/></svg>Experience</dt><dd>{{'%g'|format(profile.years)}} {{ 'year' if profile.years == 1 else 'years' }}</dd></div>
+          <div><dt><svg><use href="#calendar"/></svg>Posted within</dt><dd>{{profile.max_days}} {{ 'day' if profile.max_days == 1 else 'days' }}</dd></div>
+        </dl>
+        <div class="row skill-label"><strong>My skills</strong><small>{{profile.skills|length}}</small></div>
+        <div class="chips" id="profileSkills">
+          {% for skill in profile.skills %}<span {% if loop.index > 9 %}hidden{% endif %}>{{skill}}</span>{% endfor %}
+          {% if profile.skills|length > 9 %}<button id="more">+{{profile.skills|length-9}} more</button>{% endif %}
+        </div>
+        {% if not profile.skills %}<button class="outline wide" data-open="settings"><svg><use href="#plus"/></svg>Add skills</button>{% endif %}
+        <p class="hint">Matches include worldwide roles that allow working from India. Jobs with unclear location rules are hidden.</p>
+      </section>
+      <section class="panel">
+        <div class="row"><h2>Job sources</h2><svg class="muted"><use href="#globe"/></svg></div>
+        <p id="coverage"><span id="boardCount">{{board_count-feed_count}}</span> company boards and {{feed_count}} job feeds across India and worldwide.</p>
+        <button data-open="sources" class="text">View sources <svg><use href="#right"/></svg></button>
+      </section>
+      <button data-open="alerts" class="schedule"><svg><use href="#clock"/></svg>Daily fetch at {{hour}} while running</button>
+    </aside>
+  </div>
+</main>
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <div class="row"><h2 id="settingsTitle">Your profile</h2><button class="icon close" aria-label="Close"><svg><use href="#x"/></svg></button></div>
+  <p>Only remote roles open to applicants in India are matched. All job titles are welcome.</p>
+  <form id="profileForm">
+    <label for="resume">Resume <small>Optional</small></label>
+    <label class="upload" for="resume"><svg><use href="#upload"/></svg><span id="fileLabel">{{ 'Replace resume' if resume else 'Import resume' }} · PDF, DOCX or TXT</span>
+      <input type="file" id="resume" name="resume" accept=".pdf,.txt,.docx">
+    </label>
+    <label for="skills">Skills</label>
+    <textarea id="skills" rows="4" name="skills" required placeholder="Python, SQL, Figma, product design">{{profile.skills|join(', ')}}</textarea>
+    <small>Separate skills with commas or new lines. Node, Node.js and NodeJS count as one skill.</small>
+    <div class="fields">
+      <label>Experience in years<input id="years" type="number" name="years" value="{{'%g'|format(profile.years)}}" min="0" step="any" required></label>
+      <label>Last N days<input type="number" name="max_days" value="{{profile.max_days}}" min="1" step="1" required></label>
+    </div>
+    <p class="feedback" role="status"></p>
+    <button class="primary wide" type="submit">Save &amp; fetch jobs <svg><use href="#right"/></svg></button>
+  </form>
+</dialog>
+<dialog id="sources" aria-labelledby="sourcesTitle">
+  <div class="row"><h2 id="sourcesTitle">Job sources</h2><button class="icon close" aria-label="Close"><svg><use href="#x"/></svg></button></div>
+  <p>Track a company on a supported career board, or check the built-in list for more employers.</p>
+  <form id="companyForm">
+    <label for="company">Company name or careers URL</label>
+    <div class="inline"><input id="company" name="url" placeholder="e.g. razorpay or a careers link" required><button class="primary">Add</button></div>
+    <p class="feedback" role="status"></p>
+  </form>
+  <button class="outline wide" id="discover"><svg><use href="#search"/></svg>Discover companies</button>
+  <div id="report">Loading sources…</div>
+</dialog>
+<dialog id="alerts" aria-labelledby="alertTitle">
+  <div class="row"><h2 id="alertTitle">Fetch &amp; alerts</h2><button class="icon close" aria-label="Close"><svg><use href="#x"/></svg></button></div>
+  <p>While JobAgent runs, it checks for jobs daily at {{hour}} local time. Opening or refreshing this page also checks for jobs if the last fetch was over 15 minutes ago.</p>
+  <h3>Telegram</h3>
+  <p>{{ 'The ten strongest new matches go to your configured chat.' if telegram else 'Set TELEGRAM_TOKEN and TELEGRAM_CHAT in .env and restart to receive alerts.' }}</p>
+  <button id="test" class="outline">Test Telegram</button><p class="feedback" role="status"></p>
+</dialog>
+<dialog id="tailor" aria-labelledby="tailorTitle">
+  <div class="row"><h2 id="tailorTitle">Tailor resume</h2><button class="icon close" aria-label="Close"><svg><use href="#x"/></svg></button></div>
+  <p class="feedback" role="status"></p>
+  <div id="tailorBody" hidden>
+    <h3>Matching skills</h3><p id="matched"></p><h3>Other skills mentioned</h3><p id="missing"></p>
+    <textarea rows="10" id="prompt" aria-label="Tailored content"></textarea>
+    <div class="inline"><button class="outline" id="copy">Copy</button><button class="primary" id="download">Download text</button></div>
+  </div>
+</dialog>
+<div id="toast" role="status" hidden><span></span><button class="text" id="confirm">Mark applied</button><button class="icon close" aria-label="Dismiss"><svg><use href="#x"/></svg></button></div>
+<script type="application/json" id="config">{{dict(profile=profile.skills|length > 0, ai=ai)|tojson}}</script>
+</body>
+</html>

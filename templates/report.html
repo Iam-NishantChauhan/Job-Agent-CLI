@@ -1,0 +1,24 @@
+{% if report %}
+<h3>Last fetch · {{last}}</h3>
+<p>{{"{:,}".format(report.raw)}} postings checked · {{report.new}} new matches · {{report.ok}} of {{report.sources|length}} sources completed</p>
+{% if report.reasons %}
+<details><summary>Why jobs were excluded</summary>
+{% for key, count in report.reasons.items() %}<div class="row reportline"><span>{{key}}</span><span>{{count}}</span></div>{% endfor %}
+</details>
+{% endif %}
+{% if report.ok < report.sources|length %}
+<details><summary>{{report.sources|length-report.ok}} incomplete or unavailable</summary>
+{% for r in records if r.problem %}<div class="row reportline"><span>{{r.name}} · {{names[r.platform]}}</span><span>{{r.problem}}</span></div>{% endfor %}
+</details>
+{% endif %}
+{% endif %}
+<h3>Tracked sources · {{boards|length}}</h3>
+<small>Public job boards and feeds only. Some sites limit results or delay new postings.</small>
+<div class="table" data-count="{{employer_count}}">
+  {% if records %}
+    <div class="row reportline"><strong>Board</strong><strong>Matches / checked</strong></div>
+    {% for r in records %}<div class="row reportline"><span>{% if r.name %}{{r.name}} · {% endif %}{{names[r.platform]}}</span><span>{{r.matched}} / {{r.raw}}</span></div>{% endfor %}
+  {% else %}
+    {% for platform, name in boards %}<div class="row reportline"><span>{{names[platform]}}</span><span>{{name if platform not in feeds else 'Shared feed'}}</span></div>{% endfor %}
+  {% endif %}
+</div>

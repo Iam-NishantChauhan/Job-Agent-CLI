@@ -1,7 +1,13 @@
 .env
+.env.*
+!.env.example
 agent.db
+agent.db-*
+*.sqlite
+*.sqlite3
 venv/
 .venv/
 __pycache__/
 *.pyc
 .DS_Store
+dist/

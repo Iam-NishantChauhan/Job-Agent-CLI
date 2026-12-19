@@ -1,0 +1,57 @@
+{% for j in rows %}
+<article class="job" data-id="{{j.id}}">
+  <div class="jobtop">
+    <div class="avatar" data-seed="{{j.company}}">{{j.company[:1]|upper}}</div>
+    <div class="info">
+      <div class="company">{{j.company}} <i></i> <a target="_blank" rel="noopener noreferrer" href="{{j.url}}">{{j.id|source_name}}</a></div>
+      <h2><a class="open" target="_blank" rel="noopener noreferrer" href="{{j.url}}">{{j.title or 'View listing'}}</a></h2>
+    </div>
+    <time>{{j.seen|age}}</time>
+  </div>
+  <div class="meta">
+    {% if j.location %}<span><svg><use href="#pin"/></svg>{{j.location}}</span>{% endif %}
+    <span><svg><use href="#case"/></svg>{% if j.years is none %}Experience unspecified{% else %}{{'%g'|format(j.years)}}+ years{% endif %}</span>
+  </div>
+  <div class="chips">
+    {% for s in j.hits.split(', ') if s %}<span {% if loop.index > 6 %}hidden{% endif %}>{{s}}</span>{% endfor %}
+    {% if j.hits.split(', ')|length > 6 %}<button class="allSkills">+{{j.hits.split(', ')|length-6}} more</button>{% endif %}
+  </div>
+  <div class="actions">
+    <button data-action="tailor"><svg><use href="#file"/></svg>Tailor resume</button>
+    <div>
+      {% if status != 'skip' %}<button data-mark="skip">Skip</button>{% endif %}
+      {% if status != 'new' %}<button data-mark="new">Restore</button>{% endif %}
+      {% if status == 'new' %}<button data-mark="applied" title="Mark applied"><svg><use href="#check"/></svg>Applied</button>{% endif %}
+      <a class="outline open" target="_blank" rel="noopener noreferrer" href="{{j.url}}">View job <svg><use href="#arrow"/></svg></a>
+    </div>
+  </div>
+</article>
+{% else %}
+<section class="empty">
+  <svg class="illustration" viewBox="0 0 182 126" aria-hidden="true">
+    <path d="M15 108h152" stroke="#cfdaeb"/>
+    <circle cx="91" cy="65" r="57" fill="#edf2fb" stroke="none"/>
+    <g transform="rotate(-12 81 68)"><rect x="43" y="28" width="70" height="76" rx="6" fill="#c0d1f9"/>
+    <path d="M56 45h27m-27 11h22" stroke="#6a88bd"/></g>
+    <g transform="rotate(7 96 62)"><rect x="69" y="15" width="68" height="88" rx="6" fill="#fff"/>
+    <rect x="80" y="28" width="16" height="16" rx="3" fill="#ffbe89" stroke="none"/>
+    <path d="M104 33h20m-20 7h12M80 56h42m-42 10h36m-36 10h24" stroke="#94aace" stroke-width="3"/></g>
+    <path d="M139 95l19 19" stroke-width="9"/><circle cx="124" cy="81" r="22" fill="#f7faff" stroke-width="5"/>
+    <path d="M114 81l7 7 13-14" stroke-width="4"/>
+    <path d="M25 29v12m-6-6h12m124-4v14m-7-7h14M50 10v6m-3-3h6" stroke="#cb782f" stroke-width="2"/>
+  </svg>
+  {% if not has_profile %}
+    <h2>Find jobs that fit your skills</h2><p>Add your skills or upload your resume to find remote jobs you can do from India.</p>
+    <button class="primary" data-open="settings">Set up profile <svg><use href="#right"/></svg></button>
+  {% elif request.args.get('q') %}<h2>No results for this search</h2><button class="outline" id="clear">Clear search</button>
+  {% elif status == 'new' %}<h2 id="emptyTitle">No matches yet</h2><p id="emptyNote">Check your skills and date range, or add more companies in Sources.</p>
+    <button class="outline" data-open="settings">Edit profile</button>
+  {% else %}<h2>No {{'applied' if status == 'applied' else 'skipped'}} jobs yet</h2><p>Jobs you mark as {{'applied' if status == 'applied' else 'skipped'}} will appear here.</p>
+  {% endif %}
+</section>
+{% endfor %}
+{% if pages > 1 %}<div class="pagination">
+<button class="outline" data-page="{{page-1}}" {% if page==1 %}disabled{% endif %}>Previous</button>
+<span>Page {{page}} of {{pages}}</span>
+<button class="outline" data-page="{{page+1}}" {% if page==pages %}disabled{% endif %}>Next</button>
+</div>{% endif %}
