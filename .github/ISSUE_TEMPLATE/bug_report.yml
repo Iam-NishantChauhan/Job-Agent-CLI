@@ -6,7 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        **This report is public.** Use made-up profile details. Remove resumes, personal contact information, chat IDs, tokens, API keys and private links from screenshots and logs.
+        **This report is public.** For security concerns, follow the [security policy](https://github.com/Iam-NishantChauhan/Job-Agent-CLI/security/policy).
+
+        Use made-up profile details. Remove resumes, personal contact information, chat IDs, tokens, API keys and private links from screenshots and logs.
   - type: dropdown
     id: area
     attributes:

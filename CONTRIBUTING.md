@@ -4,6 +4,8 @@ Start with the [local setup instructions](README.md#install-and-run) and the [co
 
 ## Report a problem or suggest an improvement
 
+For a security concern, follow the [private reporting instructions](SECURITY.md) before sharing any details.
+
 Search [existing issues](https://github.com/Iam-NishantChauhan/Job-Agent-CLI/issues) first. If you find a related report, add your example there. Otherwise use the [bug report or feature request form](https://github.com/Iam-NishantChauhan/Job-Agent-CLI/issues/new/choose).
 
 For an incorrect match, include the public job URL, source, expected result and a fictional profile that reproduces it. Remove private data from logs and screenshots.
