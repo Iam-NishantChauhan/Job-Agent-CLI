@@ -288,6 +288,22 @@ $("#search").oninput = e => {
 };
 
 const profile = $("#profileForm");
+const modes = $$('#workModes input[type="checkbox"][name="work_modes"]');
+const allModes = $("#allModes");
+function syncModes() {
+  const selected = modes.filter(box => box.checked).length;
+  allModes.checked = selected === modes.length;
+  allModes.indeterminate = selected > 0 && selected < modes.length;
+  modes[0].setCustomValidity(selected ? "" : "Choose at least one work arrangement.");
+}
+if (allModes) {
+  allModes.onchange = () => {
+    for (const box of modes) box.checked = allModes.checked;
+    syncModes();
+  };
+  for (const box of modes) box.onchange = syncModes;
+  syncModes();
+}
 $("#resume").onchange = async e => {
   const file = e.target.files[0];
   if (!file) return;

@@ -9,7 +9,7 @@
     <time>{{j.seen|age}}</time>
   </div>
   <div class="meta">
-    {% if j.location %}<span><svg><use href="#pin"/></svg>{{j.location}}</span>{% endif %}
+    {% if j.location or j.work_mode %}<span><svg><use href="#pin"/></svg>{{j.location|location_label(j.work_mode)}}</span>{% endif %}
     <span><svg><use href="#case"/></svg>{% if j.years is none %}Experience unspecified{% else %}{{'%g'|format(j.years)}}+ years{% endif %}</span>
   </div>
   <div class="chips">
@@ -41,10 +41,10 @@
     <path d="M25 29v12m-6-6h12m124-4v14m-7-7h14M50 10v6m-3-3h6" stroke="#cb782f" stroke-width="2"/>
   </svg>
   {% if not has_profile %}
-    <h2>Find jobs that fit your skills</h2><p>Add your skills or upload your resume to find remote jobs you can do from India.</p>
+    <h2>Find jobs that fit your skills</h2><p>Add skills or upload a resume to find remote, hybrid and on-site jobs open to you in India.</p>
     <button class="primary" data-open="settings">Set up profile <svg><use href="#right"/></svg></button>
   {% elif request.args.get('q') %}<h2>No results for this search</h2><button class="outline" id="clear">Clear search</button>
-  {% elif status == 'new' %}<h2 id="emptyTitle">No matches yet</h2><p id="emptyNote">Check your skills and date range, or add more companies in Sources.</p>
+  {% elif status == 'new' %}<h2 id="emptyTitle">No matches yet</h2><p id="emptyNote">Check your skills, work arrangements and date range, or add more companies in Sources.</p>
     <button class="outline" data-open="settings">Edit profile</button>
   {% else %}<h2>No {{'applied' if status == 'applied' else 'skipped'}} jobs yet</h2><p>Jobs you mark as {{'applied' if status == 'applied' else 'skipped'}} will appear here.</p>
   {% endif %}

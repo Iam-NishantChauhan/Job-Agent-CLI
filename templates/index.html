@@ -24,7 +24,7 @@
   <div class="heading">
     {% include 'landscape.html' %}
     <div>
-      <h1>Remote jobs</h1>
+      <h1>Job matches</h1>
       <p class="last"><span id="pulse"></span><span id="activity">{% if last == 'No fetch yet' %}Ready to fetch{% else %}Updated {{last}}{% endif %}</span></p>
     </div>
     <button class="primary" id="fetch"><svg><use href="#refresh"/></svg><span>Fetch jobs</span></button>
@@ -61,7 +61,11 @@
       <section class="panel">
         <div class="row"><h2>Match preferences</h2><button class="text" data-open="settings"><svg><use href="#edit"/></svg>Edit</button></div>
         <dl>
-          <div><dt><svg><use href="#globe"/></svg>Work location</dt><dd>Remote · India</dd></div>
+          <div class="arrangements"><dt><svg><use href="#globe"/></svg>Work mode</dt>
+            <dd>{% if profile.work_modes|length == work_modes|length %}All modes{% else %}
+              {% for mode in profile.work_modes %}{{ work_modes[mode] }}{% if not loop.last %}<br>{% endif %}{% endfor %}
+            {% endif %}</dd>
+          </div>
           <div><dt><svg><use href="#case"/></svg>Experience</dt><dd>{{'%g'|format(profile.years)}} {{ 'year' if profile.years == 1 else 'years' }}</dd></div>
           <div><dt><svg><use href="#calendar"/></svg>Posted within</dt><dd>{{profile.max_days}} {{ 'day' if profile.max_days == 1 else 'days' }}</dd></div>
         </dl>
@@ -71,7 +75,7 @@
           {% if profile.skills|length > 9 %}<button id="more">+{{profile.skills|length-9}} more</button>{% endif %}
         </div>
         {% if not profile.skills %}<button class="outline wide" data-open="settings"><svg><use href="#plus"/></svg>Add skills</button>{% endif %}
-        <p class="hint">Matches include worldwide roles that allow working from India. Jobs with unclear location rules are hidden.</p>
+        <p class="hint">Remote roles must allow work from India. Hybrid and on-site roles must have an Indian location.</p>
       </section>
       <section class="panel">
         <div class="row"><h2>Job sources</h2><svg class="muted"><use href="#globe"/></svg></div>
@@ -84,7 +88,7 @@
 </main>
 <dialog id="settings" aria-labelledby="settingsTitle">
   <div class="row"><h2 id="settingsTitle">Your profile</h2><button class="icon close" aria-label="Close"><svg><use href="#x"/></svg></button></div>
-  <p>Only remote roles open to applicants in India are matched. All job titles are welcome.</p>
+  <p>Choose how you’d like to work in India.</p>
   <form id="profileForm">
     <label for="resume">Resume <small>Optional</small></label>
     <label class="upload" for="resume"><svg><use href="#upload"/></svg><span id="fileLabel">{{ 'Replace resume' if resume else 'Import resume' }} · PDF, DOCX or TXT</span>
@@ -97,6 +101,19 @@
       <label>Experience in years<input id="years" type="number" name="years" value="{{'%g'|format(profile.years)}}" min="0" step="any" required></label>
       <label>Last N days<input type="number" name="max_days" value="{{profile.max_days}}" min="1" step="1" required></label>
     </div>
+    <fieldset id="workModes">
+      <legend>Work arrangements</legend>
+      <input type="hidden" name="work_modes" value="">
+      <div>
+        {% for key, label in work_modes.items() %}
+        <label><input type="checkbox" name="work_modes" value="{{key}}" {% if key in profile.work_modes %}checked{% endif %}>{{label}}</label>
+        {% endfor %}
+      </div>
+      <label>
+        <input type="checkbox" id="allModes" {% if profile.work_modes|length == work_modes|length %}checked{% endif %}>
+        <span>All of the above<small>Includes Indian jobs with no work mode listed.</small></span>
+      </label>
+    </fieldset>
     <p class="feedback" role="status"></p>
     <button class="primary wide" type="submit">Save &amp; fetch jobs <svg><use href="#right"/></svg></button>
   </form>

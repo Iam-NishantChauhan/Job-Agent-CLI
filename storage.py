@@ -6,11 +6,11 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from eligibility import PAKISTAN, pakistan_listing
+from eligibility import PAKISTAN, WORK_MODES, pakistan_listing
 from matching import CANONICAL, screen, skills_list
 
 DB = os.environ.get("JOBAGENT_DB") or str(Path(__file__).with_name("agent.db"))
-MATCH_VERSION = 2
+MATCH_VERSION = 3
 # Active values below zero survive profile rematching until the board lists the job again.
 RETIRED, BLOCKED = -1, -2
 
@@ -38,7 +38,7 @@ def initialize():
         """)
         columns = {r["name"] for r in db.execute("PRAGMA table_info(jobs)")}
         for name, kind in (("years", "REAL"), ("expires", "REAL"), ("active", "INTEGER DEFAULT 1"),
-                           ("board", "TEXT")):
+                           ("board", "TEXT"), ("work_mode", "TEXT")):
             if name not in columns:
                 db.execute(f"ALTER TABLE jobs ADD COLUMN {name} {kind}")
         db.execute("CREATE INDEX IF NOT EXISTS inbox ON jobs(status,active,seen)")
@@ -69,7 +69,8 @@ def put(db, key, value):
 def profile(db=None):
     saved = get("profile", {}, db)
     return dict(skills=skills_list(saved.get("skills", [])), years=saved.get("years", 0),
-                max_days=int(saved.get("max_days") or 7))
+                max_days=int(saved.get("max_days") or 7),
+                work_modes=saved.get("work_modes", list(WORK_MODES)))
 
 
 def rematch(db, settings):
@@ -84,8 +85,8 @@ def rematch(db, settings):
             continue
         match, _ = screen(job, settings)
         if match:
-            db.execute("UPDATE jobs SET hits=?,score=?,years=?,active=1 WHERE id=?",
-                       (match["hits"], match["score"], match["years"], row["id"]))
+            db.execute("UPDATE jobs SET hits=?,score=?,years=?,work_mode=?,active=1 WHERE id=?",
+                       (match["hits"], match["score"], match["years"], match["work_mode"], row["id"]))
         else:
             db.execute("UPDATE jobs SET active=0 WHERE id=?", (row["id"],))
 
@@ -121,15 +122,15 @@ def store_matches(board, matches, complete, excluded=None):
                             for jid, why in excluded.items()))
         for j in matches:
             values = (j["company"], j["title"], j["location"], j["url"], j["score"],
-                      j["hits"], j["posted"], j["years"], j.get("expires"), board, j["id"])
+                      j["hits"], j["posted"], j["years"], j.get("expires"), board, j.get("work_mode"), j["id"])
             inserted = db.execute("""INSERT OR IGNORE INTO jobs
-                (company,title,location,url,score,hits,seen,years,expires,board,id)
-                VALUES(?,?,?,?,?,?,?,?,?,?,?)""", values)
+                (company,title,location,url,score,hits,seen,years,expires,board,work_mode,id)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""", values)
             if inserted.rowcount:
                 new.append(j)
             else:
                 db.execute("""UPDATE jobs SET company=?,title=?,location=?,url=?,score=?,hits=?,
-                           seen=?,years=?,expires=?,board=?,active=1 WHERE id=?""", values)
+                           seen=?,years=?,expires=?,board=?,work_mode=?,active=1 WHERE id=?""", values)
             db.execute("INSERT OR REPLACE INTO jd VALUES(?,?)", (j["id"], j["desc"]))
     return new
 
@@ -142,9 +143,10 @@ def listings(page=1, status="new", order="best", search=""):
     params = [BLOCKED, cutoff, now, now]
     if search:
         term = search.lower()
-        visible += """ AND (instr(lower(company||' '||title||' '||location||' '||hits),?)>0
+        visible += """ AND (instr(lower(company||' '||title||' '||coalesce(location,'')||' '||hits),?)>0
+                      OR instr(coalesce(work_mode,''),?)>0
                       OR instr(', '||lower(hits)||', ',?)>0)"""
-        params.extend([term, ", " + CANONICAL.get(term, term) + ", "])
+        params.extend([term, term.replace("on-site", "onsite"), ", " + CANONICAL.get(term, term) + ", "])
     counts = dict.fromkeys(("new", "applied", "skip"), 0)
     counts.update(dict(query(f"SELECT status,count(*) FROM jobs WHERE {visible} GROUP BY status", params)))
     status = status if status in counts else "new"

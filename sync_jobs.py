@@ -10,7 +10,7 @@ import requests
 import sources
 import storage as db
 from boards import COMPANIES
-from eligibility import LOCATION_REASONS
+from eligibility import LOCATION_REASONS, location_label
 from matching import screen
 
 LOCK = threading.RLock()
@@ -121,7 +121,8 @@ def fetch_all(profile, revision, notify):
     if fresh and notify:
         fresh.sort(key=lambda j: (-j["score"], -j["posted"]))
         notify(f"{len(fresh)} new matches\n" + "\n".join(
-            f"{j['company']} · {j['title']} ({sources.NAMES[j['id'].split(':')[0]]})\n{j['url']}"
+            f"{j['company']} · {j['title']} ({sources.NAMES[j['id'].split(':')[0]]})\n"
+            f"{location_label(j['location'], j['work_mode'])}\n{j['url']}"
             for j in fresh[:10]))
 
 

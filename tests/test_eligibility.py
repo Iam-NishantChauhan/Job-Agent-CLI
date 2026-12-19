@@ -44,13 +44,14 @@ class RemoteMatching(unittest.TestCase):
             with self.subTest(place, text=text):
                 self.assertIsNone(matching.screen(listing(place, desc=text), P, NOW)[1])
 
-    def test_no_unknown_foreign_or_office(self):
+    def test_remote_selection_excludes_unknown_foreign_or_office(self):
+        remote_only = dict(P, work_modes=["worldwide", "remote_india"])
         for place in ("Remote", "Remote job", "India", "On-site · India", "Hybrid · India",
                       "Remote · Indiana", "Remote · Indianapolis, IN", "Remote · Georgia",
                       "Remote · United States", "Remote · EMEA", "Remote - APAC", "Remote - Asia",
                       "Remote · Anywhere in Europe", "Remote · US Only", "Work from home", ""):
             with self.subTest(place):
-                self.assertIsNone(matching.screen(listing(place, desc="Our team has offices in India."), P, NOW)[0])
+                self.assertIsNone(matching.screen(listing(place, desc="Our team has offices in India."), remote_only, NOW)[0])
         self.assertIsNone(matching.screen(listing("Remote · USA", desc="We also have remote teams in India."), P, NOW)[0])
 
     def test_restrictions_override_region(self):

@@ -86,10 +86,13 @@ def remote(loc, flag=True):
 
 def workplace(loc, mode, flag=False):
     """Preserve explicit workplace restrictions even if the description mentions remote work."""
-    mode = re.sub("[^a-z]", "", (mode or "").lower())
-    if mode in ("onsite", "office", "inoffice", "hybrid"):
-        return join(["Hybrid" if mode == "hybrid" else "On-site", loc], " · ")
-    return remote(loc, flag or mode in ("remote", "fullyremote", "workfromhome"))
+    if isinstance(mode, dict):
+        mode = mode.get("name") or mode.get("label") or mode.get("descriptor")
+    mode = re.sub("[^a-z]", "", str(mode or "").lower())
+    if mode in ("onsite", "office", "inoffice", "officebased", "wfo", "workfromoffice", "hybrid"):
+        label = "Hybrid" if mode == "hybrid" else "On-site"
+        return loc if (loc or "").lower().startswith(label.lower()) else join([label, loc], " · ")
+    return remote(loc, flag or mode in ("remote", "fullyremote", "workfromhome", "wfh"))
 
 
 def himalayas_job(j):
@@ -133,7 +136,8 @@ def simple_board(p, s):
             continue
         uid, title = j.get("id"), j.get("title")
         if p == "greenhouse":
-            yield job(p, s, uid, title, (j.get("location") or {}).get("name"),
+            loc = (j.get("location") or {}).get("name")
+            yield job(p, s, uid, title, workplace(loc, j.get("workplace_type")),
                       j.get("absolute_url") or f"https://job-boards.greenhouse.io/{s}/jobs/{uid}",
                       j.get("content"), j.get("first_published") or j.get("updated_at"),
                       j.get("company_name"), expires=j.get("application_deadline"))
@@ -156,12 +160,13 @@ def simple_board(p, s):
                       j.get("content_plain") or j.get("content"), j.get("first_published_at") or j.get("created_at"))
         elif p == "workable":
             loc = join([j.get("city"), j.get("state"), j.get("country")])
-            yield job(p, s, j.get("shortcode"), title, remote(loc, j.get("telecommuting")),
+            yield job(p, s, j.get("shortcode"), title, workplace(loc, j.get("workplace_type"), j.get("telecommuting")),
                       j.get("url") or j.get("shortlink"), join([j.get("description"), j.get("requirements")], "\n"),
                       j.get("published_on") or j.get("created_at"), data.get("name"))
         elif p == "recruitee":
             loc = j.get("location") or join([j.get("city"), j.get("country")])
-            yield job(p, s, uid, title, remote(loc, j.get("remote")),
+            mode = "hybrid" if j.get("hybrid") else j.get("workplace_type")
+            yield job(p, s, uid, title, workplace(loc, mode, j.get("remote")),
                       j.get("careers_url") or f"https://{s}.recruitee.com/o/{j.get('slug', '')}",
                       join([j.get("description"), j.get("requirements")], "\n"),
                       j.get("published_at") or j.get("created_at"))
@@ -210,6 +215,7 @@ def rippling(s):
         if isinstance(desc, dict):
             desc = join(desc.values(), "\n")
         loc = join(info.get("workLocations") or []) or (j.get("workLocation") or {}).get("label")
+        loc = workplace(loc, info.get("workplaceType") or j.get("workplaceType"))
         return job("rippling", s, j["uuid"], j.get("name"), loc, info.get("url") or j.get("url")
                    or f"https://ats.rippling.com/{s}/jobs/{j['uuid']}", desc, info.get("createdOn"),
                    info.get("companyName"))
@@ -228,7 +234,7 @@ def smartrecruiters(s, cutoff):
         desc = join([part.get("text") for part in sections.values() if isinstance(part, dict)], "\n")
         loc = info.get("location") or j.get("location") or {}
         place = loc.get("fullLocation") or join([loc.get("city"), loc.get("country")])
-        mode = "hybrid" if loc.get("hybrid") else ""
+        mode = "hybrid" if loc.get("hybrid") else loc.get("workplaceType")
         return job("smartrecruiters", s, j["id"], j.get("name"), workplace(place, mode, loc.get("remote")),
                    info.get("postingUrl") or f"https://jobs.smartrecruiters.com/{s}/{j['id']}",
                    desc, j.get("releasedDate") or info.get("releasedDate"), (j.get("company") or {}).get("name"))
@@ -279,7 +285,8 @@ def workday(s, cutoff):
         date = info.get("startDate") or (now-age*86400 if age is not None else None)
         # Preserve the original job id so saved application history survives the upgrade.
         uid = hashlib.md5(path.encode()).hexdigest()[:10]
-        return job("workday", s.split("|")[0], uid, b["title"], loc or b.get("locationsText"),
+        place = workplace(loc or b.get("locationsText"), info.get("remoteType") or info.get("workplaceType"))
+        return job("workday", s.split("|")[0], uid, b["title"], place,
                    public + path, info.get("jobDescription"), date)
 
     total = None
@@ -374,7 +381,7 @@ def jobsforce(cutoff):
             break
         for j in data["results"]:
             loc, hiring = j.get("location") or {}, j.get("hiring") or {}
-            place = join([loc.get("city"), loc.get("state"), loc.get("country")])
+            mode = j.get("work_mode")
             date = j.get("posted_date")
             desc = j.get("summary") or ""
             if (timestamp(date) or 0) >= cutoff:
@@ -391,9 +398,13 @@ def jobsforce(cutoff):
                         failures += 1
                         detail = {}
                 detail = detail.get("job") or detail
+                mode = detail.get("work_mode") or mode
+                if isinstance(detail.get("location"), dict):
+                    loc = {**loc, **detail["location"]}
                 fields = [detail.get(k) for k in ("skills", "description", "responsibilities", "requirements", "qualifications")]
                 desc = join([desc] + [join(v) if isinstance(v, list) else v for v in fields], "\n")
-            yield job("jobsforce", "india", j["id"], j["title"], workplace(place, j.get("work_mode"), loc.get("remote")),
+            place = join([loc.get("city"), loc.get("state"), loc.get("country")])
+            yield job("jobsforce", "india", j["id"], j["title"], workplace(place, mode, loc.get("remote")),
                       j["url"], desc, date, hiring.get("display") or hiring.get("name"),
                       (j.get("experience") or {}).get("min_years"), j.get("valid_through"))
         if all((timestamp(j.get("posted_date")) or time.time()) < cutoff for j in data["results"]):

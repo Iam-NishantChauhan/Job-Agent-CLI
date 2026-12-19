@@ -16,6 +16,7 @@ import sources
 import storage as db
 import sync_jobs as sync
 from boards import CANDIDATES
+from eligibility import WORK_MODES, location_label
 from matching import ALLSK, matched_skills, parse_resume, resume_text, skills_list
 
 
@@ -30,6 +31,7 @@ def load_env():
 
 load_env()
 app = Flask(__name__)
+app.jinja_env.filters["location_label"] = location_label
 app.config["MAX_CONTENT_LENGTH"] = 12 * 1024 * 1024
 DAILY_HOUR = int(os.getenv("DAILY_HOUR", "7"))
 TG_TOKEN, TG_CHAT = os.getenv("TELEGRAM_TOKEN"), os.getenv("TELEGRAM_CHAT")
@@ -111,7 +113,16 @@ def profile():
         return jsonify(error=message), 400
     if not skills:
         return jsonify(error="Add at least one skill to find matches."), 400
-    settings = dict(skills=skills, years=years, max_days=days)
+    # Older clients omit this field. The dashboard sends a blank sentinel even
+    # when every checkbox has been cleared.
+    if "work_modes" in request.form:
+        selected = set(request.form.getlist("work_modes")) - {""}
+        if not selected or not selected.issubset(WORK_MODES):
+            return jsonify(error="Choose at least one valid work arrangement."), 400
+        modes = [mode for mode in WORK_MODES if mode in selected]
+    else:
+        modes = db.profile()["work_modes"]
+    settings = dict(skills=skills, years=years, max_days=days, work_modes=modes)
     sync.save(settings, text, tg)
     return jsonify(ok=True)
 
@@ -138,7 +149,8 @@ def source_name(jid):
 @app.get("/")
 def index():
     targets = sync.boards()
-    return render_template("index.html", profile=db.profile(), resume=bool(db.get("resume_text")),
+    return render_template("index.html", profile=db.profile(), work_modes=WORK_MODES,
+                           resume=bool(db.get("resume_text")),
                            last=display_time(db.get("last")), hour=f"{DAILY_HOUR:02}:00",
                            telegram=bool(TG_TOKEN and TG_CHAT), board_count=len(targets),
                            feed_count=sum(p in sources.FEEDS for p, _ in targets),

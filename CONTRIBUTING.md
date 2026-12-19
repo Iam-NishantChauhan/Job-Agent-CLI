@@ -8,15 +8,15 @@ For a security concern, follow the [private reporting instructions](SECURITY.md)
 
 Search [existing issues](https://github.com/Iam-NishantChauhan/Job-Agent-CLI/issues) first. If you find a related report, add your example there. Otherwise use the [bug report or feature request form](https://github.com/Iam-NishantChauhan/Job-Agent-CLI/issues/new/choose).
 
-For an incorrect match, include the public job URL, source, expected result and a fictional profile that reproduces it. Remove private data from logs and screenshots.
+For an incorrect match, include the public job URL, source, expected result, selected work arrangements and a fictional profile that reproduces it. Remove private data from logs and screenshots.
 
 ## Make a change
 
-[Fork and clone the repository](README.md#option-2--fork-and-clone-with-git). From your clone, create a branch with a descriptive name, for example `git switch -c fix/remote-eligibility`. Keep changes focused and include a test when changing the matcher, data storage or feed parsing.
+[Fork and clone the repository](README.md#option-2--fork-and-clone-with-git). From your clone, create a branch with a descriptive name, for example `git switch -c fix/work-arrangements`. Keep changes focused and include a test when changing the matcher, data storage or feed parsing.
 
 - Add public employer board identifiers to `COMPANIES` or discovery names to `CANDIDATES` in `boards.py`.
 - Implement a feed in `sources.py`. Preserve the posting date, source link, full qualifications and stable job ID. Respect rate limits and attribution. Report incomplete results.
-- Keep matching local and consistent across sources. Use the shared matcher for remote eligibility from India, skills, numeric experience and posting age. Preserve explicit workplace and country restrictions. Avoid title, location and category restrictions in fetch requests.
+- Keep matching local and consistent across sources. Preserve the employer's location and work arrangement. The shared matcher checks remote eligibility from India, Indian on-site and hybrid roles, skills, numeric experience and posting age. Keep location-only postings distinct from confirmed office roles. Avoid title, location and category restrictions in fetch requests.
 - Keep applications manual. Use public job feeds. Avoid scraping LinkedIn, Naukri and Indeed.
 - Keep credentials, databases and resumes out of Git. Use synthetic profiles in tests.
 - Keep dependencies light. Prefer the standard library and existing requirements.

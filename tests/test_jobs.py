@@ -104,7 +104,7 @@ class Dashboard(unittest.TestCase):
                 db.put(conn, "resume_text", "original")
             db.initialize()
             db.initialize()
-            self.assertEqual(db.profile(), P)
+            self.assertEqual(db.profile(), dict(P, work_modes=["worldwide", "remote_india", "onsite", "hybrid"]))
             self.assertEqual(db.get("resume_text"), "original")
             self.assertIn(("lever", "sample"), sync.boards())
             self.assertEqual(db.listings()["counts"], dict(new=0, applied=1, skip=1))
@@ -121,7 +121,8 @@ class Dashboard(unittest.TestCase):
         with patch.object(sync,"start") as start:
             result = self.client.post("/profile", data=dict(resume=upload(), skills="Figma", years=3, max_days=4))
             self.assertTrue(result.json["ok"])
-            self.assertEqual(db.profile(), dict(skills=["figma"], years=3, max_days=4))
+            self.assertEqual(db.profile(), dict(skills=["figma"], years=3, max_days=4,
+                                                work_modes=["worldwide", "remote_india", "onsite", "hybrid"]))
             self.assertIn("Python", db.get("resume_text"))
             start.assert_called_once()
 

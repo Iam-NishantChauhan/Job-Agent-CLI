@@ -16,7 +16,7 @@ body:
       options:
         - Installation or startup
         - Fetching jobs or company boards
-        - Skills or remote eligibility
+        - Skills, work arrangements or location eligibility
         - Dashboard or application tracking
         - Resume import or tailoring
         - Telegram or scheduled fetches
@@ -27,11 +27,11 @@ body:
     id: reproduce
     attributes:
       label: How can we reproduce it?
-      description: For a matching issue, include the source, public posting, example skills, years of experience and posting window.
+      description: For a matching issue, include the source, public posting, example skills, work arrangements, years of experience and posting window.
       placeholder: |
         1. Add Node.js and SQL to a fresh profile.
         2. Set experience to 3 years and the window to 7 days.
-        3. Fetch jobs and open Matches.
+        3. Choose Hybrid in India, fetch jobs and open Matches.
     validations:
       required: true
   - type: textarea
@@ -45,4 +45,4 @@ body:
     id: environment
     attributes:
       label: JobAgent version, operating system, Python version and browser
-      placeholder: v1.0.0, Windows 11, Python 3.14, Firefox
+      placeholder: v1.1.0, Windows 11, Python 3.14, Firefox

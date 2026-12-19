@@ -5,18 +5,18 @@
 [![MIT license](https://img.shields.io/badge/license-MIT-247460)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/Iam-NishantChauhan/Job-Agent-CLI?label=release)](https://github.com/Iam-NishantChauhan/Job-Agent-CLI/releases/latest)
 
-**Find fully remote jobs you can do from India.** JobAgent checks public job boards, ranks openings by your skills and tracks the jobs you've reviewed. It runs on your computer and opens in your browser. You submit applications on the employer's site.
+**Find on-site and hybrid jobs in India, plus remote jobs you can do from India.** JobAgent checks public job boards, ranks openings by your skills and tracks the jobs you've reviewed. It runs on your computer and opens in your browser. You submit applications on the employer's site.
 
 [Download ZIP](https://github.com/Iam-NishantChauhan/Job-Agent-CLI/archive/refs/heads/main.zip) · [Install and run](#install-and-run) · [Fork on GitHub](https://github.com/Iam-NishantChauhan/Job-Agent-CLI/fork) · [Troubleshooting](#troubleshooting) · [Contribute](CONTRIBUTING.md)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/dashboard.png">
-  <img src="docs/jobagent.gif" alt="A job seeker skips a sample listing, finds it in Skipped and restores it to Matches.">
+  <img src="docs/jobagent.gif" alt="A job seeker reviews remote, hybrid and on-site listings in India, then skips and restores a match.">
 </picture>
 
 *Demo with fictional jobs and skills. [View a still screenshot](docs/dashboard.png).*
 
-- Enter your skills or import a resume. Set your experience and how far back to search.
+- Enter your skills or import a resume. Choose [work arrangements](#work-arrangements), your experience and how far back to search.
 - Check new matches on demand or once a day. Telegram notifications are optional.
 - Review each source's results and see why listings were excluded.
 
@@ -78,19 +78,33 @@ Press **Ctrl+C** in the terminal to stop the server. Next time, open a terminal 
 ## Find jobs
 
 1. Open **Profile**. Enter skills separated by commas or upload a text-based PDF, DOCX or TXT. Review the detected skills and years before saving. You can add any skill manually.
-2. Enter your experience and how many days of postings to include. **Save & fetch jobs** recalculates existing matches and starts a background fetch.
+2. Enter your experience and how many days of postings to include. Leave **All of the above** selected or choose any combination of work arrangements. **Save & fetch jobs** recalculates existing matches and starts a background fetch.
 3. **Matches** ranks postings by the number of distinct skills in common, then by posting time. **Newest first** changes only the order. Search covers all pages of each tab.
 4. **View job** opens the original listing. **Applied** records an application you've already submitted. **Skip** moves a listing to **Skipped**. **Restore** returns it to the matches list if it still qualifies. Reviewed jobs stay in their tabs even after the posting window ends.
 5. Open **Sources** for a breakdown of completed, incomplete and unavailable sources. Add a supported board by name or careers URL. **Discover companies** looks for more boards using a built-in list of names and can take several minutes.
 
 Use the pause button in the lower-right corner of the landscape to stop the animation. The browser remembers this choice. JobAgent also respects your device's **Reduce Motion** preference.
 
+### Work arrangements
+
+Open **Profile → Work arrangements** to choose one or more options. The same choices apply to Matches, manual and scheduled fetches, page refreshes and Telegram alerts.
+
+| Option | Which jobs appear |
+| --- | --- |
+| Remote worldwide | Remote roles open worldwide with no restriction excluding India. |
+| Remote in India | Remote roles that explicitly include India, an Indian location or India in a list of eligible countries. |
+| On-site in India | Jobs requiring office attendance at an Indian location, such as an on-site role in Hyderabad. |
+| Hybrid in India | Jobs combining remote work and office attendance in India, such as a hybrid role in Bengaluru. |
+| **All of the above** | All four options, plus jobs with a clear Indian location and no stated arrangement. These are labeled **Work mode unspecified**. |
+
+**Upgrading from v1.0.0?** Existing profiles start with all modes enabled. For the previous remote-only search, select just **Remote worldwide** and **Remote in India**, then save. Applied and skipped jobs keep their history when preferences change.
+
 ### Matching
 
 - A job needs **one skill** from your profile in its title, description or supplied skill tags. Manual entries and resume imports treat Node, Node.js, NodeJS and Node JS as one skill, including in combinations like Node+React.
 - A numeric minimum above your experience excludes a job. A range such as 3–5 years uses 3 as the minimum. Missing experience requirements pass. Numeric extraction is heuristic and primarily handles English.
 - The publication or creation date must fall within the last N × 24 hours. Some boards supply only an update time or a calendar date. Missing dates are reported separately. Expired posts and unusable links are excluded.
-- Matches and Telegram alerts require remote work and evidence that the employer accepts applicants in India or worldwide. A bare “Remote” or “APAC” label is insufficient. On-site, hybrid and conflicting location requirements are excluded. Job titles, company type and salary do not affect eligibility.
+- A bare “Remote” or “APAC” label is insufficient. JobAgent checks the listing for evidence that you can work from India. Overseas-only offices and remote roles with restrictions excluding India are hidden. Job titles, company type and salary do not filter out roles.
 - Pakistan listings are hidden across all tabs, including multi-country postings that list Pakistan. Other application history stays available. Existing matches are checked again when the updated app starts.
 - The matcher uses the published location, title and English description. Job boards sometimes omit restrictions or use ambiguous language. Verify the original listing before applying.
 
@@ -161,14 +175,14 @@ git push origin main
 | Missing module or missing virtual environment | Check that you're in the folder containing `requirements.txt`. Run the setup commands there. Recreate the environment if you moved the folder. |
 | Port 5001 is in use | Check [localhost:5001](http://localhost:5001). If an old copy is running, stop it with **Ctrl+C** in its terminal before starting the new version. |
 | The old dashboard still appears | Restart the server from the updated folder, then hard-refresh with **Cmd+Shift+R** on macOS or **Ctrl+Shift+R** on Windows and Linux. |
-| No jobs appear | Save at least one skill, give the fetch time to finish and open **Sources** for errors. Check your experience and posting window. |
+| No jobs appear | Save at least one skill, give the fetch time to finish and open **Sources** for errors. Check work arrangements, experience and the posting window. |
 
 ## Roadmap
 
 These are ideas for future releases. [Suggest a feature](https://github.com/Iam-NishantChauhan/Job-Agent-CLI/issues/new?template=feature_request.yml) or share a public example to help prioritize them.
 
 - Group duplicate openings from different boards while keeping every source link.
-- Show which phrase in the listing supports remote eligibility from India.
+- Show which phrase in the listing identified the work arrangement and eligible location.
 - Expand coverage with additional public startup career boards.
 - Let users export their application history as a CSV file.
 

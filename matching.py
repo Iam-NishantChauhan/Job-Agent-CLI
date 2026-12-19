@@ -4,7 +4,7 @@ import re
 import time
 from functools import lru_cache
 
-from eligibility import remote_exclusion
+from eligibility import UNSELECTED, WORK_MODES, classify_work
 
 # The vocabulary helps with resume import. Users can type any additional skill.
 VOCAB = """
@@ -135,9 +135,12 @@ def screen(job, profile, now=None):
         return None, "Outside date range"
     if job.get("expires") and job["expires"] <= now:
         return None, "Expired"
-    reason = remote_exclusion(job)
+    mode, reason = classify_work(job)
     if reason:
         return None, reason
+    selected = profile.get("work_modes", WORK_MODES)
+    if mode not in selected and not (mode == "unspecified" and WORK_MODES.keys() <= set(selected)):
+        return None, UNSELECTED
     text = job["title"] + "\n" + job["desc"]
     hits = matched_skills(text, profile["skills"])
     if not hits:
@@ -147,4 +150,4 @@ def screen(job, profile, now=None):
         years = required_years(text)
     if years is not None and years > profile["years"]:
         return None, "Experience required"
-    return dict(job, score=len(hits), hits=", ".join(hits), years=years), None
+    return dict(job, score=len(hits), hits=", ".join(hits), years=years, work_mode=mode), None
