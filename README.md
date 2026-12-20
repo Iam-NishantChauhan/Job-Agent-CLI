@@ -20,6 +20,16 @@
 - Check new matches on demand or once a day. Telegram notifications are optional.
 - Review each source's results and see why listings were excluded.
 
+## 🚀 Introducing JobAgent Pro
+
+JobAgent Pro is now live on the Agensi marketplace and **free during the launch period**.
+
+Ask your AI agent to find jobs that match your resume. JobAgent Pro ranks openings by shared skills, highlights skill gaps for each role and lets you track applications locally.
+
+[![Try JobAgent Pro on Agensi](https://img.shields.io/badge/Agensi-Try_JobAgent_Pro-247460?style=for-the-badge&labelColor=183A35)](https://agensi.io/skills/jobagent-pro-india-job-search-resume-matching)
+
+The original **JobAgent CLI** remains free and open-source under the [MIT License](LICENSE).
+
 ## Get a copy
 
 Choose **one** of the following paths. Both give you the same dashboard. We recommend [Python 3.12 or newer](https://www.python.org/downloads/). You also need a browser and internet access to install packages and fetch jobs. Telegram and AI features are optional.
